@@ -1,0 +1,722 @@
+{
+    "formatVersion": 1,
+    "targetFamily": "sql",
+    "target": "postgres",
+    "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
+    "roots": {
+        "UserCredential": {
+            "model": "UserCredential",
+            "namespace": "public"
+        },
+        "UserData": {
+            "model": "UserData",
+            "namespace": "public"
+        },
+        "UserSession": {
+            "model": "UserSession",
+            "namespace": "public"
+        }
+    },
+    "domain": {
+        "namespaces": {
+            "public": {
+                "models": {
+                    "UserCredential": {
+                        "fields": {
+                            "createdAt": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                }
+                            },
+                            "email": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "sql/varchar@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "length": 50
+                                    }
+                                }
+                            },
+                            "id": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/int4@1",
+                                    "kind": "scalar"
+                                }
+                            },
+                            "passwordHash": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "sql/varchar@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "length": 255
+                                    }
+                                }
+                            },
+                            "updatedAt": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                }
+                            },
+                            "username": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "sql/varchar@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "length": 50
+                                    }
+                                }
+                            }
+                        },
+                        "relations": {
+                            "sessions": {
+                                "cardinality": "1:N",
+                                "on": {
+                                    "localFields": ["id"],
+                                    "targetFields": ["userCredentialId"]
+                                },
+                                "to": {
+                                    "model": "UserSession",
+                                    "namespace": "public"
+                                }
+                            },
+                            "userData": {
+                                "cardinality": "1:1",
+                                "nullable": true,
+                                "on": {
+                                    "localFields": ["id"],
+                                    "targetFields": ["userCredentialId"]
+                                },
+                                "to": {
+                                    "model": "UserData",
+                                    "namespace": "public"
+                                }
+                            }
+                        },
+                        "storage": {
+                            "fields": {
+                                "createdAt": {
+                                    "column": "createdAt"
+                                },
+                                "email": {
+                                    "column": "email"
+                                },
+                                "id": {
+                                    "column": "id"
+                                },
+                                "passwordHash": {
+                                    "column": "passwordHash"
+                                },
+                                "updatedAt": {
+                                    "column": "updatedAt"
+                                },
+                                "username": {
+                                    "column": "username"
+                                }
+                            },
+                            "namespaceId": "public",
+                            "table": "UserCredential"
+                        }
+                    },
+                    "UserData": {
+                        "fields": {
+                            "address": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "sql/varchar@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "length": 100
+                                    }
+                                }
+                            },
+                            "birthDate": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/date-string@1",
+                                    "kind": "scalar"
+                                }
+                            },
+                            "createdAt": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                }
+                            },
+                            "fullName": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "sql/varchar@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "length": 100
+                                    }
+                                }
+                            },
+                            "id": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/int4@1",
+                                    "kind": "scalar"
+                                }
+                            },
+                            "mobileNumber": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "sql/varchar@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "length": 11
+                                    }
+                                }
+                            },
+                            "nickname": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "sql/varchar@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "length": 50
+                                    }
+                                }
+                            },
+                            "updatedAt": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                }
+                            },
+                            "userCredentialId": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/int4@1",
+                                    "kind": "scalar"
+                                }
+                            }
+                        },
+                        "relations": {
+                            "userCredential": {
+                                "cardinality": "N:1",
+                                "nullable": false,
+                                "on": {
+                                    "localFields": ["userCredentialId"],
+                                    "targetFields": ["id"]
+                                },
+                                "to": {
+                                    "model": "UserCredential",
+                                    "namespace": "public"
+                                }
+                            }
+                        },
+                        "storage": {
+                            "fields": {
+                                "address": {
+                                    "column": "address"
+                                },
+                                "birthDate": {
+                                    "column": "birthDate"
+                                },
+                                "createdAt": {
+                                    "column": "createdAt"
+                                },
+                                "fullName": {
+                                    "column": "fullName"
+                                },
+                                "id": {
+                                    "column": "id"
+                                },
+                                "mobileNumber": {
+                                    "column": "mobileNumber"
+                                },
+                                "nickname": {
+                                    "column": "nickname"
+                                },
+                                "updatedAt": {
+                                    "column": "updatedAt"
+                                },
+                                "userCredentialId": {
+                                    "column": "userCredentialId"
+                                }
+                            },
+                            "namespaceId": "public",
+                            "table": "UserData"
+                        }
+                    },
+                    "UserSession": {
+                        "fields": {
+                            "createdAt": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                }
+                            },
+                            "expiresAt": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                }
+                            },
+                            "id": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/int4@1",
+                                    "kind": "scalar"
+                                }
+                            },
+                            "tokenHash": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "sql/varchar@1",
+                                    "kind": "scalar",
+                                    "typeParams": {
+                                        "length": 255
+                                    }
+                                }
+                            },
+                            "userCredentialId": {
+                                "nullable": false,
+                                "type": {
+                                    "codecId": "pg/int4@1",
+                                    "kind": "scalar"
+                                }
+                            }
+                        },
+                        "relations": {
+                            "userCredential": {
+                                "cardinality": "N:1",
+                                "nullable": false,
+                                "on": {
+                                    "localFields": ["userCredentialId"],
+                                    "targetFields": ["id"]
+                                },
+                                "to": {
+                                    "model": "UserCredential",
+                                    "namespace": "public"
+                                }
+                            }
+                        },
+                        "storage": {
+                            "fields": {
+                                "createdAt": {
+                                    "column": "createdAt"
+                                },
+                                "expiresAt": {
+                                    "column": "expiresAt"
+                                },
+                                "id": {
+                                    "column": "id"
+                                },
+                                "tokenHash": {
+                                    "column": "tokenHash"
+                                },
+                                "userCredentialId": {
+                                    "column": "userCredentialId"
+                                }
+                            },
+                            "namespaceId": "public",
+                            "table": "UserSession"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "storage": {
+        "namespaces": {
+            "public": {
+                "entries": {
+                    "table": {
+                        "UserCredential": {
+                            "columns": {
+                                "createdAt": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "dataType": "pg/timestamptz",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                },
+                                "email": {
+                                    "codecId": "sql/varchar@1",
+                                    "dataType": "pg/varchar",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "length": 50
+                                    }
+                                },
+                                "id": {
+                                    "codecId": "pg/int4@1",
+                                    "dataType": "pg/int4",
+                                    "default": {
+                                        "expression": "autoincrement()",
+                                        "kind": "function"
+                                    },
+                                    "nullable": false
+                                },
+                                "passwordHash": {
+                                    "codecId": "sql/varchar@1",
+                                    "dataType": "pg/varchar",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "length": 255
+                                    }
+                                },
+                                "updatedAt": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "dataType": "pg/timestamptz",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                },
+                                "username": {
+                                    "codecId": "sql/varchar@1",
+                                    "dataType": "pg/varchar",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "length": 50
+                                    }
+                                }
+                            },
+                            "foreignKeys": [],
+                            "indexes": [],
+                            "primaryKey": {
+                                "columns": ["id"]
+                            },
+                            "uniques": [
+                                {
+                                    "columns": ["email"]
+                                },
+                                {
+                                    "columns": ["username"]
+                                }
+                            ]
+                        },
+                        "UserData": {
+                            "columns": {
+                                "address": {
+                                    "codecId": "sql/varchar@1",
+                                    "dataType": "pg/varchar",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "length": 100
+                                    }
+                                },
+                                "birthDate": {
+                                    "codecId": "pg/date-string@1",
+                                    "dataType": "pg/date",
+                                    "nullable": false
+                                },
+                                "createdAt": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "dataType": "pg/timestamptz",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                },
+                                "fullName": {
+                                    "codecId": "sql/varchar@1",
+                                    "dataType": "pg/varchar",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "length": 100
+                                    }
+                                },
+                                "id": {
+                                    "codecId": "pg/int4@1",
+                                    "dataType": "pg/int4",
+                                    "default": {
+                                        "expression": "autoincrement()",
+                                        "kind": "function"
+                                    },
+                                    "nullable": false
+                                },
+                                "mobileNumber": {
+                                    "codecId": "sql/varchar@1",
+                                    "dataType": "pg/varchar",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "length": 11
+                                    }
+                                },
+                                "nickname": {
+                                    "codecId": "sql/varchar@1",
+                                    "dataType": "pg/varchar",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "length": 50
+                                    }
+                                },
+                                "updatedAt": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "dataType": "pg/timestamptz",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                },
+                                "userCredentialId": {
+                                    "codecId": "pg/int4@1",
+                                    "dataType": "pg/int4",
+                                    "nullable": false
+                                }
+                            },
+                            "foreignKeys": [
+                                {
+                                    "index": {
+                                        "unique": ["userCredentialId"]
+                                    },
+                                    "onDelete": "cascade",
+                                    "source": {
+                                        "columns": ["userCredentialId"],
+                                        "namespaceId": "public",
+                                        "tableName": "UserData"
+                                    },
+                                    "target": {
+                                        "columns": ["id"],
+                                        "namespaceId": "public",
+                                        "tableName": "UserCredential"
+                                    }
+                                }
+                            ],
+                            "indexes": [],
+                            "primaryKey": {
+                                "columns": ["id"]
+                            },
+                            "uniques": [
+                                {
+                                    "columns": ["userCredentialId"]
+                                }
+                            ]
+                        },
+                        "UserSession": {
+                            "columns": {
+                                "createdAt": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "dataType": "pg/timestamptz",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                },
+                                "expiresAt": {
+                                    "codecId": "pg/timestamptz-date@1",
+                                    "dataType": "pg/timestamptz",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "precision": 3
+                                    }
+                                },
+                                "id": {
+                                    "codecId": "pg/int4@1",
+                                    "dataType": "pg/int4",
+                                    "default": {
+                                        "expression": "autoincrement()",
+                                        "kind": "function"
+                                    },
+                                    "nullable": false
+                                },
+                                "tokenHash": {
+                                    "codecId": "sql/varchar@1",
+                                    "dataType": "pg/varchar",
+                                    "nullable": false,
+                                    "typeParams": {
+                                        "length": 255
+                                    }
+                                },
+                                "userCredentialId": {
+                                    "codecId": "pg/int4@1",
+                                    "dataType": "pg/int4",
+                                    "nullable": false
+                                }
+                            },
+                            "foreignKeys": [
+                                {
+                                    "index": {
+                                        "name": "UserSession_userCredentialId_idx_4b683c9c"
+                                    },
+                                    "onDelete": "cascade",
+                                    "source": {
+                                        "columns": ["userCredentialId"],
+                                        "namespaceId": "public",
+                                        "tableName": "UserSession"
+                                    },
+                                    "target": {
+                                        "columns": ["id"],
+                                        "namespaceId": "public",
+                                        "tableName": "UserCredential"
+                                    }
+                                }
+                            ],
+                            "indexes": [
+                                {
+                                    "columns": ["userCredentialId"],
+                                    "name": "UserSession_userCredentialId_idx_4b683c9c",
+                                    "prefix": "UserSession_userCredentialId_idx",
+                                    "unique": false
+                                }
+                            ],
+                            "primaryKey": {
+                                "columns": ["id"]
+                            },
+                            "uniques": []
+                        }
+                    }
+                },
+                "id": "public",
+                "kind": "postgres-schema"
+            }
+        },
+        "storageHash": "8d60679737fe4bc604d36af0060ac49db4461dfff4f2983f077c7502a8381661"
+    },
+    "execution": {
+        "executionHash": "325c7a6749dc6a832adad412a755bb72f6855e9a2b4faf9c7b506c7def8d20af",
+        "mutations": {
+            "defaults": [
+                {
+                    "onCreate": {
+                        "id": "timestampNow",
+                        "kind": "generator",
+                        "params": {
+                            "precision": 3
+                        }
+                    },
+                    "ref": {
+                        "entry": "UserCredential",
+                        "field": "createdAt",
+                        "namespace": "public"
+                    }
+                },
+                {
+                    "onCreate": {
+                        "id": "timestampNow",
+                        "kind": "generator",
+                        "params": {
+                            "precision": 3
+                        }
+                    },
+                    "onUpdate": {
+                        "id": "timestampNow",
+                        "kind": "generator",
+                        "params": {
+                            "precision": 3
+                        }
+                    },
+                    "ref": {
+                        "entry": "UserCredential",
+                        "field": "updatedAt",
+                        "namespace": "public"
+                    }
+                },
+                {
+                    "onCreate": {
+                        "id": "timestampNow",
+                        "kind": "generator",
+                        "params": {
+                            "precision": 3
+                        }
+                    },
+                    "ref": {
+                        "entry": "UserData",
+                        "field": "createdAt",
+                        "namespace": "public"
+                    }
+                },
+                {
+                    "onCreate": {
+                        "id": "timestampNow",
+                        "kind": "generator",
+                        "params": {
+                            "precision": 3
+                        }
+                    },
+                    "onUpdate": {
+                        "id": "timestampNow",
+                        "kind": "generator",
+                        "params": {
+                            "precision": 3
+                        }
+                    },
+                    "ref": {
+                        "entry": "UserData",
+                        "field": "updatedAt",
+                        "namespace": "public"
+                    }
+                },
+                {
+                    "onCreate": {
+                        "id": "timestampNow",
+                        "kind": "generator",
+                        "params": {
+                            "precision": 3
+                        }
+                    },
+                    "ref": {
+                        "entry": "UserSession",
+                        "field": "createdAt",
+                        "namespace": "public"
+                    }
+                }
+            ]
+        }
+    },
+    "requiredCapabilities": [
+        "conn.interactiveTransactions",
+        "db.checkConstraint",
+        "db.defaultInInsert",
+        "db.distinctOn",
+        "db.forKeyShare",
+        "db.forNoKeyUpdate",
+        "db.forShare",
+        "db.forUpdate",
+        "db.insertOnConflictSkip",
+        "db.insertOnConflictTarget",
+        "db.insertOnConflictWithoutTarget",
+        "db.jsonAgg",
+        "db.jsonAggWithoutTruncation",
+        "db.lateral",
+        "db.lockNowait",
+        "db.lockOf",
+        "db.lockSkipLocked",
+        "db.outerReferencesInDerivedTables",
+        "db.returning",
+        "db.scalarList"
+    ],
+    "extensions": {},
+    "meta": {},
+    "_generated": {
+        "warning": "⚠️  GENERATED FILE - DO NOT EDIT",
+        "message": "This file is automatically generated by \"prisma contract emit\".",
+        "regenerate": "To regenerate, run: prisma contract emit"
+    }
+}

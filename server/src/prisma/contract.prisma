@@ -1,0 +1,49 @@
+// use prisma-8
+
+model UserCredential {
+    id              Int                                     @id         @default(autoincrement())
+    username        String(storage: varchar, length: 50)    @unique
+    email           String(storage: varchar, length: 50)    @unique
+    passwordHash    String(storage: varchar, length: 255)
+
+    userData        UserData?
+    sessions        UserSession[]
+
+    createdAt       temporal.CreatedAt
+    updatedAt       temporal.UpdatedAt
+}
+
+model UserData {
+    id                  Int                                     @id @default(autoincrement())
+    userCredentialId    Int                                     @unique
+
+    fullName            String(storage: varchar, length: 100)
+    nickname            String(storage: varchar, length: 50)
+    birthDate           Date
+    mobileNumber        String(storage: varchar, length: 11)
+    address             String(storage: varchar, length: 100)
+
+    userCredential UserCredential @relation(
+        fields:         [userCredentialId],
+        references:     [id],
+        onDelete:       Cascade
+    )
+
+    createdAt           temporal.CreatedAt
+    updatedAt           temporal.UpdatedAt
+}
+
+model UserSession {
+    id                  Int                                     @id @default(autoincrement())
+    userCredentialId    Int
+    tokenHash           String(storage: varchar, length: 255)
+    expiresAt           DateTime
+
+    userCredential UserCredential @relation(
+        fields:         [userCredentialId],
+        references:     [id],
+        onDelete:       Cascade
+    )
+
+    createdAt           temporal.CreatedAt
+}
