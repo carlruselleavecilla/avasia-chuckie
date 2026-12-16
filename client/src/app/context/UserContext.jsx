@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 const UserContext = createContext(null);
 
 export function UserProvider({ children }) {
+    const [isInitialized, setIsInitialized] = useState(false);
     const [user, setUser] = useState(null);
 
     useEffect(() => {
@@ -12,6 +13,7 @@ export function UserProvider({ children }) {
             const token = localStorage.getItem('token');
 
             if (!token) {
+                setIsInitialized(true);
                 return;
             }
 
@@ -30,13 +32,15 @@ export function UserProvider({ children }) {
                 setUser(data);
             } catch (error) {
                 console.error(error);
+            } finally {
+                setIsInitialized(true);
             }
         }
 
         fetchUser();
     }, []);
 
-    return <UserContext.Provider value={{ user, setUser }}>{children}</UserContext.Provider>;
+    return <UserContext.Provider value={{ user, setUser, isInitialized }}>{children}</UserContext.Provider>;
 }
 
 export function useUser() {

@@ -1,0 +1,13 @@
+
+# Default text file handling
+* text=auto eol=lf
+
+# Generated Prisma files
+server/src/prisma/contract.json linguist-generated
+server/src/prisma/contract.d.ts linguist-generated
+server/src/prisma/ops.json linguist-generated
+server/src/prisma/migration.json linguist-generated
+
+# Generated migration snapshots
+server/migrations/snapshots/**/contract.json linguist-generated
+server/migrations/snapshots/**/contract.d.ts linguist-generated

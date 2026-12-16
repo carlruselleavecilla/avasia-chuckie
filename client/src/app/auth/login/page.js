@@ -1,15 +1,18 @@
+
 'use client';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useState } from 'react';
+import { useUser } from '@/app/context/UserContext';
 
 import Button from '@/app/components/Button';
 import TextField from '@/app/components/TextField';
 
 export default function LoginPage() {
     const router = useRouter();
+    const { setUser } = useUser();
 
     const [credentials, setCredentials] = useState({
         username: '',
@@ -48,6 +51,18 @@ export default function LoginPage() {
             localStorage.setItem('token', data.token);
             localStorage.setItem('expiresAt', data.expiresAt);
 
+            const userResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/me`, {
+                method: 'GET',
+                headers: { Authorization: `Bearer ${data.token}` },
+            });
+
+            const userData = await userResponse.json();
+
+            if (!userResponse.ok) {
+                throw new Error(Array.isArray(userData.message) ? userData.message.join(' ') : userData.message || 'Unable to retrieve user information.');
+            }
+
+            setUser(userData);
             router.push('/main/home');
         } catch (error) {
             setError(error.message || 'Unable to connect to the server.');

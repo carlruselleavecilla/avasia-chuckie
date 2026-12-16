@@ -1,16 +1,23 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { UserProvider, useUser } from '@/app/context/UserContext';
+import { useEffect } from 'react';
+import { useUser } from '@/app/context/UserContext';
 
 import Link from 'next/link';
 import Button from '@/app/components/Button';
 
 import calculateAge from '@/app/utilities/calculateAge';
 
-function MainContent({ children }) {
+export default function MainLayout({ children }) {
     const router = useRouter();
-    const { user, setUser } = useUser();
+    const { user, setUser, isInitialized } = useUser();
+
+    useEffect(() => {
+        if (isInitialized && !user) {
+            router.replace('/auth/login');
+        }
+    }, [isInitialized, user, router]);
 
     async function handleLogout() {
         const token = localStorage.getItem('token');
@@ -33,6 +40,10 @@ function MainContent({ children }) {
 
         setUser(null);
         router.push('/auth/login');
+    }
+
+    if (!isInitialized || !user) {
+        return null;
     }
 
     return (
@@ -78,13 +89,5 @@ function MainContent({ children }) {
                 </footer>
             </section>
         </main>
-    );
-}
-
-export default function MainLayout({ children }) {
-    return (
-        <UserProvider>
-            <MainContent>{children}</MainContent>
-        </UserProvider>
     );
 }

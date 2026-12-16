@@ -1,7 +1,26 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { useUser } from '@/app/context/UserContext';
+
 import Link from 'next/link';
 import Button from '@/app/components/Button';
 
 export default function AuthLayout({ children }) {
+    const router = useRouter();
+    const { user, isInitialized } = useUser();
+
+    useEffect(() => {
+        if (isInitialized && user) {
+            router.replace('/main/home');
+        }
+    }, [isInitialized, user, router]);
+
+    if (!isInitialized || user) {
+        return null;
+    }
+
     return (
         <main className="flex min-h-screen flex-col lg:flex-row">
             <nav className="bg-primary text-background flex flex-col gap-4 px-8 py-4 lg:w-1/3 lg:shrink-0">
