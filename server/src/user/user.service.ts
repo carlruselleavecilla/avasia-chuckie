@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
 import { DatabaseService } from '../database/database.service.js';
-
 import { UpdateDto } from './dto/update.dto.js';
 
 @Injectable()
@@ -38,6 +37,20 @@ export class UserService {
         });
 
         return this.getUserById(id);
+    }
+
+    async deactiveUserByUserId(id: number) {
+        await this.databaseService.db.transaction(async (tx) => {
+            await tx.orm.public.UserData.where({ userCredentialId: id }).update({
+                status: 0,
+            });
+
+            await tx.orm.public.UserSession.where({ userCredentialId: id }).delete();
+        });
+
+        return {
+            message: 'Account deactivated successfully.',
+        };
     }
 
     private formatUser(user: {

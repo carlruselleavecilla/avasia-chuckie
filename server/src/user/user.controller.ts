@@ -76,4 +76,9 @@ export class UserController {
 
         return user;
     }
+
+    @Patch('deactivate/me')
+    deactivateMe(@Req() request: AuthenticatedRequest) {
+        return this.userService.deactiveUserByUserId(request.user!.userCredentialId);
+    }
 }

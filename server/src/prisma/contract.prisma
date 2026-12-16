@@ -1,3 +1,4 @@
+
 // use prisma-8
 
 model UserCredential {
@@ -22,6 +23,7 @@ model UserData {
     birthDate           Date
     mobileNumber        String(storage: varchar, length: 11)
     address             String(storage: varchar, length: 100)
+    status              Int                                     @default(1)
 
     userCredential UserCredential @relation(
         fields:         [userCredentialId],

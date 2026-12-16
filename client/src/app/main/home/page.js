@@ -1,6 +1,8 @@
+
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useUser } from '@/app/context/UserContext';
 
 import Button from '@/app/components/Button';
@@ -9,6 +11,8 @@ import TextField from '@/app/components/TextField';
 import calculateAge from '@/app/utilities/calculateAge';
 
 export default function HomePage() {
+    const router = useRouter();
+
     const { user, setUser } = useUser();
 
     const [isEditing, setIsEditing] = useState(false);
@@ -16,6 +20,7 @@ export default function HomePage() {
 
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isDeactivating, setIsDeactivating] = useState(false);
 
     function handleFullNameChange(event) {
         setUser({
@@ -100,6 +105,43 @@ export default function HomePage() {
         }
     }
 
+    async function handleDeactivate() {
+        const confirmed = window.confirm('Are you sure you want to deactivate your account? You will immediately lose access to your account. This action cannot be undone through the application.');
+
+        if (!confirmed) {
+            return;
+        }
+
+        setError('');
+        setIsDeactivating(true);
+
+        try {
+            const token = localStorage.getItem('token');
+
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/deactivate/me`, {
+                method: 'PATCH',
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(Array.isArray(data.message) ? data.message.join(' ') : data.message || 'Account deactivation failed.');
+            }
+
+            localStorage.removeItem('token');
+            localStorage.removeItem('expiresAt');
+
+            setUser(null);
+
+            router.replace('/auth/login');
+        } catch (error) {
+            setError(error.message || 'Unable to connect to the server.');
+        } finally {
+            setIsDeactivating(false);
+        }
+    }
+
     return (
         <form className="flex w-full flex-col gap-4" onSubmit={handleSave}>
             <header className="mb-4">
@@ -155,6 +197,18 @@ export default function HomePage() {
                     Edit Profile
                 </Button>
             )}
+
+            <section className="border-error/30 mt-4 flex w-full flex-col gap-3 rounded-lg border p-4">
+                <h2 className="font-serif text-2xl">Deactivate Account</h2>
+
+                <p className="text-muted-background text-sm">
+                    Deactivating your account will immediately revoke your access. Your account and personal information will be preserved.
+                </p>
+
+                <Button className="w-full" variant="error" type="button" onClick={handleDeactivate} disabled={isDeactivating || isSubmitting}>
+                    {isDeactivating ? 'Deactivating Account...' : 'Deactivate Account'}
+                </Button>
+            </section>
         </form>
     );
 }

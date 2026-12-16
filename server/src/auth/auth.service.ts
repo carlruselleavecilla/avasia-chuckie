@@ -15,10 +15,14 @@ export class AuthService {
     constructor(private readonly databaseService: DatabaseService) {}
 
     async login(body: LoginDto) {
-        const user = await this.databaseService.db.orm.public.UserCredential.where({ username: body.username }).first();
+        const user = await this.databaseService.db.orm.public.UserCredential.where({ username: body.username }).include('userData').first();
 
         if (!user) {
             throw new UnauthorizedException('Invalid username or password.');
+        }
+
+        if (user.userData?.status !== 1) {
+            throw new UnauthorizedException('This account is inactive.');
         }
 
         const isPasswordValid = await verifyPassword(body.password, user.passwordHash);

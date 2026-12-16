@@ -31,6 +31,12 @@ export class SessionGuard implements CanActivate {
             throw new UnauthorizedException('Session has expired.');
         }
 
+        const user = await this.databaseService.db.orm.public.UserCredential.where({ id: session.userCredentialId }).include('userData').first();
+
+        if (!user || user.userData?.status !== 1) {
+            throw new UnauthorizedException('This account is inactive.');
+        }
+
         request.user = {
             userCredentialId: session.userCredentialId,
             sessionId: session.id,

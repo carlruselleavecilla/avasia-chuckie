@@ -17,7 +17,7 @@ import type {
     TypeMaps as TypeMapsType,
 } from '@prisma/orm-postgres/contract-types';
 
-export type StorageHash = StorageHashBase<'8d60679737fe4bc604d36af0060ac49db4461dfff4f2983f077c7502a8381661'>;
+export type StorageHash = StorageHashBase<'b34c28cb72938c8b4dcb8abda61da833a7ce027816678a68999b59339371e991'>;
 export type ExecutionHash = ExecutionHashBase<'325c7a6749dc6a832adad412a755bb72f6855e9a2b4faf9c7b506c7def8d20af'>;
 export type ProfileHash = ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -290,6 +290,7 @@ export namespace Models {
         id: FieldOutputTypes['public']['UserData']['id'];
         mobileNumber: FieldOutputTypes['public']['UserData']['mobileNumber'];
         nickname: FieldOutputTypes['public']['UserData']['nickname'];
+        status: FieldOutputTypes['public']['UserData']['status'];
         updatedAt: FieldOutputTypes['public']['UserData']['updatedAt'];
         userCredentialId: FieldOutputTypes['public']['UserData']['userCredentialId'];
         userCredential: public_UserCredential;
@@ -428,6 +429,16 @@ type ContractBase = Omit<
                                     readonly codecId: 'sql/varchar@1';
                                     readonly nullable: false;
                                     readonly typeParams: { readonly length: 50 };
+                                    readonly many: false;
+                                };
+                                readonly status: {
+                                    readonly dataType: 'pg/int4';
+                                    readonly codecId: 'pg/int4@1';
+                                    readonly nullable: false;
+                                    readonly default: {
+                                        readonly kind: 'literal';
+                                        readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                                    };
                                     readonly many: false;
                                 };
                                 readonly updatedAt: {
@@ -687,6 +698,10 @@ type ContractBase = Omit<
                                     readonly typeParams: { readonly length: 50 };
                                 };
                             };
+                            readonly status: {
+                                readonly nullable: false;
+                                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                            };
                             readonly updatedAt: {
                                 readonly nullable: false;
                                 readonly type: {
@@ -725,6 +740,7 @@ type ContractBase = Omit<
                                 readonly id: { readonly column: 'id' };
                                 readonly mobileNumber: { readonly column: 'mobileNumber' };
                                 readonly nickname: { readonly column: 'nickname' };
+                                readonly status: { readonly column: 'status' };
                                 readonly updatedAt: { readonly column: 'updatedAt' };
                                 readonly userCredentialId: { readonly column: 'userCredentialId' };
                             };
