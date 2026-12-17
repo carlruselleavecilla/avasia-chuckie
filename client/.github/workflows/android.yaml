@@ -7,6 +7,8 @@ on: [push]
 jobs:
     android-build:
         runs-on: ubuntu-latest
+        permissions:
+            contents: write
         steps:
             - name: Fetch Avasia source code
               uses: actions/checkout@v6
@@ -53,3 +55,12 @@ jobs:
               with:
                   name: avasia-android
                   path: client/android/app/build/outputs/apk/debug/app-debug.apk
+
+            - name: Publish GitHub Release
+              if: github.ref_type == 'tag'
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  gh release create "$GITHUB_REF_NAME" \
+                      "client/android/app/build/outputs/apk/debug/app-debug.apk" \
+                      --generate-notes
