@@ -1,8 +1,8 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import { db } from '../prisma/db.js';
+import { db } from '../../prisma/central/db.js';
 
 @Injectable()
-export class DatabaseService implements OnModuleDestroy {
+export class CentralDatabaseService implements OnModuleDestroy {
     readonly db = db;
 
     async onModuleDestroy() {

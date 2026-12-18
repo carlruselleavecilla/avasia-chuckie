@@ -1,34 +1,72 @@
 import { Injectable } from '@nestjs/common';
 
-import { DatabaseService } from '../database/database.service.js';
+import { CentralDatabaseService } from '../database/central/central.database.service.js';
+import { UserDatabaseService } from '../database/user/user.database.service.js';
+
 import { UpdateDto } from './dto/update.dto.js';
 
 @Injectable()
 export class UserService {
-    constructor(private readonly databaseService: DatabaseService) {}
+    constructor(
+        private readonly centralDatabase: CentralDatabaseService,
+        private readonly userDatabase: UserDatabaseService
+    ) {}
 
-    async getAll() {
-        const users = await this.databaseService.db.orm.public.UserCredential.include('userData').all();
-        return users.map((user) => this.formatUser(user));
+    async getUserById(id: string, databaseName: string) {
+        const account = await this.centralDatabase.db.orm.public.CentralAccount.where({ id }).first();
+
+        if (!account) {
+            return null;
+        }
+
+        const userDb = this.userDatabase.getDatabase(databaseName);
+
+        const userData = await userDb.orm.public.UserData.where({ userId: id }).first();
+
+        if (!userData) {
+            return null;
+        }
+
+        return {
+            id: account.id,
+            username: account.username,
+            email: account.email,
+
+            fullName: userData.fullName,
+            nickname: userData.nickname,
+            birthDate: userData.birthDate,
+            mobileNumber: userData.mobileNumber,
+            address: userData.address,
+
+            createdAt: userData.createdAt,
+            updatedAt: userData.updatedAt,
+        };
     }
 
-    async getUserById(id: number) {
-        const user = await this.databaseService.db.orm.public.UserCredential.where({ id }).include('userData').first();
-        return user ? this.formatUser(user) : null;
+    async getUserByUsername(username: string, databaseName: string) {
+        const account = await this.centralDatabase.db.orm.public.CentralAccount.where({ username }).first();
+
+        if (!account) {
+            return null;
+        }
+
+        return this.getUserById(account.id, databaseName);
     }
 
-    async getUserByUsername(username: string) {
-        const user = await this.databaseService.db.orm.public.UserCredential.where({ username }).include('userData').first();
-        return user ? this.formatUser(user) : null;
+    async getUserByEmail(email: string, databaseName: string) {
+        const account = await this.centralDatabase.db.orm.public.CentralAccount.where({ email }).first();
+
+        if (!account) {
+            return null;
+        }
+
+        return this.getUserById(account.id, databaseName);
     }
 
-    async getUserByEmail(email: string) {
-        const user = await this.databaseService.db.orm.public.UserCredential.where({ email }).include('userData').first();
-        return user ? this.formatUser(user) : null;
-    }
+    async updateUserById(id: string, databaseName: string, body: UpdateDto) {
+        const userDb = this.userDatabase.getDatabase(databaseName);
 
-    async updateUserById(id: number, body: UpdateDto) {
-        await this.databaseService.db.orm.public.UserData.where({ userCredentialId: id }).update({
+        await userDb.orm.public.UserData.where({ userId: id }).update({
             fullName: body.fullName,
             nickname: body.nickname,
             birthDate: body.birthDate,
@@ -36,53 +74,18 @@ export class UserService {
             address: body.address,
         });
 
-        return this.getUserById(id);
+        return this.getUserById(id, databaseName);
     }
 
-    async deactiveUserByUserId(id: number) {
-        await this.databaseService.db.transaction(async (tx) => {
-            await tx.orm.public.UserData.where({ userCredentialId: id }).update({
-                status: 0,
-            });
-
-            await tx.orm.public.UserSession.where({ userCredentialId: id }).delete();
+    async deactivateUserById(id: string) {
+        await this.centralDatabase.db.orm.public.CentralAccount.where({ id }).update({
+            status: 0,
         });
+
+        await this.centralDatabase.db.orm.public.CentralSession.where({ userId: id }).delete();
 
         return {
             message: 'Account deactivated successfully.',
-        };
-    }
-
-    private formatUser(user: {
-        id: number;
-        username: string;
-        email: string;
-        passwordHash: string;
-        createdAt: Date;
-        updatedAt: Date;
-        userData: {
-            fullName: string;
-            nickname: string;
-            birthDate: string;
-            mobileNumber: string;
-            address: string;
-        } | null;
-    }) {
-        const { id, username, email, createdAt, updatedAt, userData } = user;
-
-        return {
-            id,
-            username,
-            email,
-
-            fullName: userData?.fullName ?? null,
-            nickname: userData?.nickname ?? null,
-            birthDate: userData?.birthDate ?? null,
-            mobileNumber: userData?.mobileNumber ?? null,
-            address: userData?.address ?? null,
-
-            createdAt,
-            updatedAt,
         };
     }
 }

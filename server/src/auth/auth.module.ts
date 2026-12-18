@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
-import { DatabaseModule } from '../database/database.module.js';
+import { CentralDatabaseModule } from '../database/central/central.database.module.js';
+import { UserDatabaseModule } from '../database/user/user.database.module.js';
 
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
@@ -8,7 +9,7 @@ import { AuthService } from './auth.service.js';
 import { SessionGuard } from '../common/guards/session.guard.js';
 
 @Module({
-    imports: [DatabaseModule],
+    imports: [CentralDatabaseModule, UserDatabaseModule],
     controllers: [AuthController],
     providers: [AuthService, SessionGuard],
     exports: [SessionGuard],

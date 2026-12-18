@@ -1,4 +1,4 @@
-import { Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Param, ParseUUIDPipe, Patch, Req, UseGuards } from '@nestjs/common';
 
 import { UserService } from './user.service.js';
 
@@ -14,14 +14,11 @@ import type { AuthenticatedRequest } from '../common/types/authentication.reques
 export class UserController {
     constructor(private readonly userService: UserService) {}
 
-    @Get()
-    getAll() {
-        return this.userService.getAll();
-    }
-
     @Get('me')
     async getMe(@Req() request: AuthenticatedRequest) {
-        const user = await this.userService.getUserById(request.user!.userCredentialId);
+        const { userId, databaseName } = request.user!;
+
+        const user = await this.userService.getUserById(userId, databaseName);
 
         if (!user) {
             throw new NotFoundException('User not found.');
@@ -32,8 +29,8 @@ export class UserController {
 
     @Get('id/:id')
     @UseGuards(UserGuard)
-    async getUserById(@Param('id', ParseIntPipe) id: number) {
-        const user = await this.userService.getUserById(id);
+    async getUserById(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
+        const user = await this.userService.getUserById(id, request.user!.databaseName);
 
         if (!user) {
             throw new NotFoundException('User not found.');
@@ -44,8 +41,8 @@ export class UserController {
 
     @Get('username/:username')
     @UseGuards(UserGuard)
-    async getUserByUsername(@Param('username') username: string) {
-        const user = await this.userService.getUserByUsername(username);
+    async getUserByUsername(@Param('username') username: string, @Req() request: AuthenticatedRequest) {
+        const user = await this.userService.getUserByUsername(username, request.user!.databaseName);
 
         if (!user) {
             throw new NotFoundException('User not found.');
@@ -56,8 +53,8 @@ export class UserController {
 
     @Get('email/:email')
     @UseGuards(UserGuard)
-    async getUserByEmail(@Param('email') email: string) {
-        const user = await this.userService.getUserByEmail(email);
+    async getUserByEmail(@Param('email') email: string, @Req() request: AuthenticatedRequest) {
+        const user = await this.userService.getUserByEmail(email, request.user!.databaseName);
 
         if (!user) {
             throw new NotFoundException('User not found.');
@@ -68,7 +65,9 @@ export class UserController {
 
     @Patch('update/me')
     async updateMe(@Req() request: AuthenticatedRequest, @Body() body: UpdateDto) {
-        const user = await this.userService.updateUserById(request.user!.userCredentialId, body);
+        const { userId, databaseName } = request.user!;
+
+        const user = await this.userService.updateUserById(userId, databaseName, body);
 
         if (!user) {
             throw new NotFoundException('User not found.');
@@ -79,6 +78,6 @@ export class UserController {
 
     @Patch('deactivate/me')
     deactivateMe(@Req() request: AuthenticatedRequest) {
-        return this.userService.deactiveUserByUserId(request.user!.userCredentialId);
+        return this.userService.deactivateUserById(request.user!.userId);
     }
 }

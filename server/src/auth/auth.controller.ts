@@ -20,6 +20,8 @@ export class AuthController {
 
     @Post('register')
     register(@Body() body: RegisterDto) {
+        console.log('[AUTH] Registration request received.');
+
         return this.authService.register(body);
     }
 

@@ -1,16 +1,17 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 
-import { DatabaseService } from '../../database/database.service.js';
+import { CentralDatabaseService } from '../../database/central/central.database.service.js';
 
 import { hashSessionToken } from '../utilities/session.hash.js';
 import type { AuthenticatedRequest } from '../types/authentication.request.js';
 
 @Injectable()
 export class SessionGuard implements CanActivate {
-    constructor(private readonly databaseService: DatabaseService) {}
+    constructor(private readonly centralDatabase: CentralDatabaseService) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+
         const authorization = request.headers.authorization;
         const match = authorization?.match(/^Bearer\s+(.+)$/i);
 
@@ -21,7 +22,8 @@ export class SessionGuard implements CanActivate {
         }
 
         const tokenHash = hashSessionToken(token);
-        const session = await this.databaseService.db.orm.public.UserSession.where({ tokenHash }).first();
+
+        const session = await this.centralDatabase.db.orm.public.CentralSession.where({ tokenHash }).first();
 
         if (!session) {
             throw new UnauthorizedException('Invalid session.');
@@ -31,15 +33,16 @@ export class SessionGuard implements CanActivate {
             throw new UnauthorizedException('Session has expired.');
         }
 
-        const user = await this.databaseService.db.orm.public.UserCredential.where({ id: session.userCredentialId }).include('userData').first();
+        const user = await this.centralDatabase.db.orm.public.CentralAccount.where({ id: session.userId }).first();
 
-        if (!user || user.userData?.status !== 1) {
+        if (!user || user.status !== 1) {
             throw new UnauthorizedException('This account is inactive.');
         }
 
         request.user = {
-            userCredentialId: session.userCredentialId,
+            userId: user.id,
             sessionId: session.id,
+            databaseName: user.databaseName,
         };
 
         return true;

@@ -2,7 +2,8 @@ import type { Request } from 'express';
 
 export interface AuthenticatedRequest extends Request {
     user?: {
-        userCredentialId: number;
-        sessionId: number;
+        userId: string;
+        sessionId: string;
+        databaseName: string;
     };
 }
